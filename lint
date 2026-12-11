@@ -8,7 +8,9 @@ MYDIR=${0:a:h}
 
 typeset -a REMOVES
 REMOVES=()
+DENOJSON=deno.json
 for i in package.json eslint.config.js deno.json tsconfig.json node_modules; do
+  if [ $i = deno.json -a -e deno.jsonc ]; then DENOJSON=deno.jsonc continue; fi
   if [ ! -e $i ]; then
     ln -s $MYDIR/$i
     REMOVES+=($i)
@@ -20,7 +22,7 @@ if [ $# -eq 0 ]; then 1=.; fi
 
 # Skip deno lint for Vite/Node repos (xxx for now) — they don't use deno-style imports
 if [ ! -e vite.config.ts ] && [ ! -e vite.config.js ]; then
-  ( set -x; deno lint -c deno.json "$@" )
+  ( set -x; deno lint -c $DENOJSON "$@" )
 fi
 
 # if eslint.config.js is a symlink to us from another repo, we can ignore it.
